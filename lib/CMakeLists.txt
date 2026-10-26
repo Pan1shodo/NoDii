@@ -11,6 +11,9 @@ set(SDLTTF_VENDORED ON)
     set(SDLTTF_HARFBUZZ OFF)
     set(SDLTTF_PLUTOSVG OFF)
 
+# SDL's ELF-notes check relies on the old backslash handling; silences its CMP0219 warning
+set(CMAKE_POLICY_DEFAULT_CMP0219 OLD)
+
 # 3rd party libraries
 add_subdirectory(SDL)
 add_subdirectory(SDL_mixer)
