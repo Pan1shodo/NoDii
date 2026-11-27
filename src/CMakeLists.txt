@@ -1,5 +1,5 @@
 set(targetname "MY_GAME_PLS_CHANGE_MY_NAME")
-file(GLOB file_src_list "*.c" "*.cpp")
+set(file_src_list main.cpp)   # unity build: main.cpp includes the other .cpp files
 
 add_executable(${targetname} ${file_src_list})
 

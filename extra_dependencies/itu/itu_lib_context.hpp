@@ -152,6 +152,9 @@ struct EngineContext
 		};
 	};
 
+	// NoDii: SDL timestamp (ns, SDL_GetTicksNS clock) of this frame's press, valid when btn_isjustpressed is true
+	Uint64 btn_justpressed_time_ns[BTN_TYPE_MAX];
+
 	vec2f mouse_pos;
 	vec2f mouse_delta;
 	float mouse_scroll;

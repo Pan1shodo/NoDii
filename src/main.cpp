@@ -1,83 +1,67 @@
-// example executable
+#include <itu_engine.hpp>   // engine (unity build)
 
-#include "box2d/id.h"
-#include <itu_engine.hpp>
-#include <itu_lib_context.hpp>
-// #include "MidiFile.h"
-
-struct MIDI_Data
-{
-    //læs midi data
-    //lav til entities
-    //læs tempo
-    //læs notes
-};
-
-struct Game_Entity
-{
-    Sprite sprite;
-    Transform2D transform;
-    b2BodyId body_id;
-    MIDI_Data midi_data;
-    // vec2f velocity; VI UDELADER PHYSICS INDTIL VIDERE, PGA. NOTES IKKE ER PHYSICS OBJECT
-};
-
-struct Game_State
-{
-    Game_Entity* note;
-    Game_Entity* lane;
-    Game_Entity hitrow;
-};
+// game (unity build: compiled as part of main.cpp)
+#include "lanes.cpp"
+#include "chart.cpp"
+#include "notes.cpp"
+#include "song.cpp"
+#include "judge.cpp"
+#include "game.cpp"
 
 int main(void)
 {
-    const char* window_title = "NoDii";
-    SDL_Log("Starting %s\n", window_title);
+    // config
+    EngineConfig config;
+    config.application_name      = "NoDii";
+    config.window_w              = 800;
+    config.window_h              = 600;
+    config.step_per_second_fluid = 60;
 
-    SDL_Window*   window;
-    SDL_Renderer* renderer;
-    EngineConfig* config;
-    EngineContext* context;
-    window=context->window;
-    renderer=context->renderer;
+    // init
+    EngineContext* context = new EngineContext();
+    itu_lib_context_init(&config, context);
+    itu_lib_input_set_mapping_keyboard(context, SDLK_ESCAPE, BTN_TYPE_DEBUG_RESET);
 
+    Game_State game = {};
+    game_init(context, &game);
 
-    SDL_CreateWindowAndRenderer(
-        window_title,
-        config->window_h, config->window_w, 0,
-        &window,
-        &renderer
-    );
+    // loop
     bool quit = false;
-
-    //forslået løsning fra Claude
-    //     EngineConfig config;
-    // EngineContext context_storage = { 0 };
-    // EngineContext* context = &context_storage;
-
-    // config.application_name = window_title;
-    // itu_lib_context_init(&config, context);
-
-    SDL_Event event;
+    itu_lib_context_frame_timing_setup(context);
     while(!quit)
     {
-        // stop game when `x` button is pressed on the window border UI
-        while(SDL_PollEvent(&event))
-            if(event.type == SDL_EVENT_QUIT)
-                quit = true;
+        // input
+        quit = itu_lib_input_process_events(context);
+        if(context->btn_isjustpressed[BTN_TYPE_DEBUG_RESET])
+            quit = true;
 
-        // clear the drawing surface to a dark blue
-        SDL_SetRenderDrawColor(context->renderer, 0x0C, 0x42, 0xA1, 0x00);
+        // update
+        game_update(context, &game);
+
+        // render
+        SDL_SetRenderDrawColor(context->renderer, 0x10, 0x10, 0x18, 0xFF);
         SDL_RenderClear(context->renderer);
 
-        // write debug text
-        SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
-        SDL_RenderDebugText(context->renderer, 370, 290, "Hello NoDii");
+        game_render(context, &game);
 
-        // show frame
+        SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+        SDL_RenderDebugTextFormat(context->renderer, 10, 10, "frame : %6.3f ms", (float)context->elapsed_frame / 1000000.0f);
+        SDL_RenderDebugTextFormat(context->renderer, 10, 20, "work  : %6.3f ms", (float)context->elapsed_work  / 1000000.0f);
+
         SDL_RenderPresent(context->renderer);
 
-        // wait some time
-        SDL_Delay(16);
+        // timing
+        itu_lib_context_frame_timing_update(context);
     }
+
+    // shutdown
+    game_shutdown(&game);
+    stbds_hmfree(context->mappings_keyboard);
+    stbds_hmfree(context->mappings_mouse);
+    SDL_DestroyRenderer(context->renderer);
+    SDL_DestroyWindow(context->window);
+    SDL_free((void*)context->working_dir);
+    delete context;
+    SDL_Quit();
+    return 0;
 }

@@ -259,6 +259,10 @@ void itu_lib_input_key_process(EngineContext* context, BtnType button_id, SDL_Ev
 {
 	context->btn_isdown[button_id] = event->key.down;
 	context->btn_isjustpressed[button_id] = event->key.down && !event->key.repeat;
+
+	// NoDii: remember when the press happened, for accurate rhythm judging
+	if(context->btn_isjustpressed[button_id])
+		context->btn_justpressed_time_ns[button_id] = event->key.timestamp;
 }
 
 // Auxiliary function to process low-frequency inputs.
