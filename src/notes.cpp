@@ -1,8 +1,14 @@
 #include "notes.hpp"
 
-const float SCROLL_SPEED = 400.0f;  // pixels per second
-const float NOTE_HEIGHT  = 20.0f;
-const float NOTE_INSET   = 8.0f;    // gap to each side of the lane box
+const float NOTE_INSET   = 8.0f;    // gap to each side of the lane box (80 - 2*8 = 64, the sprite's size)
+
+// note sprite, shared by all notes
+static SDL_Texture* tex_note = NULL;
+
+void notes_init(EngineContext* context)
+{
+    tex_note = itu_resources_texture_create(context, "data/note.png", SDL_SCALEMODE_NEAREST);
+}
 
 void notes_render(EngineContext* context, const Lane* lanes, double song_time)
 {
