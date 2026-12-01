@@ -4,6 +4,7 @@
 #include "lanes.hpp"
 #include "chart.hpp"
 #include "notes.hpp"
+#include "beats.hpp"
 #include "song.hpp"
 #include "judge.hpp"
 
@@ -21,6 +22,7 @@ struct Game_State
     float     countdown_left;   // seconds, engine time
 
     Lane  lanes[LANE_COUNT];
+    Beats beats;
     Song  song;
     Score score;
 };

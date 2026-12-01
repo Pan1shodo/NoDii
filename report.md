@@ -40,3 +40,10 @@
 - **Converting to song time:** when the song clock is read each frame, we also store `SDL_GetTicksNS()` at that moment. A press's song time = song time + (press timestamp − that moment). Presses happen before the clock is read, so the difference is negative and moves the press back to when it really happened.
 - **Why change the engine instead of writing our own input:** about 5 lines instead of a new input system, and we keep using the course engine's key mapping.
 - **Known limit:** the engine keeps one press per button per frame, and resets "just pressed" when a key is released. A tap where the key goes down and up within one frame (< ~16 ms) is not counted. Normal key presses last 50–100 ms, so this doesn't happen in practice.
+
+## Beat rows from the MIDI tempo
+- **Problem:** with only notes on screen it is hard to read the rhythm, especially in gaps between notes. Horizontal lines on every beat help, but they must follow the song's tempo, not a fixed BPM guessed by hand.
+- **Solution:** `beats.cpp` / `beats.hpp`. `beats_load` reads the same MIDI file and, after `doTimeAnalysis`, converts every quarter note (each `getTicksPerQuarterNote` ticks, up to `getFileDurationInTicks`) to seconds with `getTimeInSeconds`. That uses the tempo track, so tempo changes are followed automatically.
+- **Drawing:** `beats_render` uses the same rule as the notes: `y = hit row − (beat_time − song_time) × SCROLL_SPEED`, with the same `SCROLL_SPEED` (declared in `notes.hpp`). So the lines stay in sync with the notes and the music. They are drawn before lanes and notes, so they sit underneath. Every 4th line (bar start) is bright, the others dim.
+- **Memory:** same approach as the chart: the number of beats is known before filling, so one exact-size `SDL_calloc`, freed in `beats_shutdown` (called from `game_shutdown`).
+- **Known limit:** bars are assumed to be 4/4. The MIDI time signature is not read, so a song in 3/4 or 6/8 would get bar lines in the wrong places. The beat lines themselves are still correct.

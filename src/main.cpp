@@ -4,6 +4,7 @@
 #include "lanes.cpp"
 #include "chart.cpp"
 #include "notes.cpp"
+#include "beats.cpp"
 #include "song.cpp"
 #include "judge.cpp"
 #include "game.cpp"

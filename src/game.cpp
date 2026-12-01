@@ -45,6 +45,7 @@ void game_init(EngineContext* context, Game_State* game)
 
     // chart (after lanes_init, which clears the lists)
     chart_load("data/NoDii test-midi.mid", game->lanes);
+    beats_load("data/NoDii test-midi.mid", &game->beats);
 
     // song is loaded here, but only played when the countdown ends
     song_init(&game->song, "data/NoDii test.wav");
@@ -124,6 +125,7 @@ void game_render(EngineContext* context, Game_State* game)
         case PHASE_COUNTDOWN:
         case PHASE_PLAYING:
         {
+            beats_render(context, &game->beats, game->lanes, game->song.time);
             lanes_render(context, game->lanes);
             notes_render(context, game->lanes, game->song.time);
 
@@ -166,6 +168,7 @@ void game_render(EngineContext* context, Game_State* game)
 void game_shutdown(Game_State* game)
 {
     lanes_shutdown(game->lanes);
+    beats_shutdown(&game->beats);
     notes_shutdown();
     song_shutdown(&game->song);
 }
