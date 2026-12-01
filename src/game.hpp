@@ -7,6 +7,7 @@
 #include "beats.hpp"
 #include "song.hpp"
 #include "judge.hpp"
+#include "pile.hpp"
 
 enum GamePhase
 {
@@ -25,6 +26,9 @@ struct Game_State
     Beats beats;
     Song  song;
     Score score;
+
+    JudgeEvents events;   // judged this frame
+    Pile        pile;     // missed notes (Box2D)
 };
 
 void game_init    (EngineContext* context, Game_State* game);
