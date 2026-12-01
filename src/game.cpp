@@ -11,6 +11,7 @@ static void game_restart(Game_State* game)
 {
     song_stop(&game->song);
     lanes_reset(game->lanes);
+    pile_reset(&game->pile);
     game->score = {};
 
     game->countdown_left = COUNTDOWN_LENGTH;
@@ -41,6 +42,8 @@ void game_init(EngineContext* context, Game_State* game)
     itu_lib_input_set_mapping_keyboard(context, SDLK_R,      BTN_RESTART);
 
     lanes_init(context, game->lanes);
+    notes_init(context);
+    pile_init(context, &game->pile);
 
     // chart (after lanes_init, which clears the lists)
     chart_load("data/NoDii test-midi.mid", game->lanes);
@@ -52,8 +55,25 @@ void game_init(EngineContext* context, Game_State* game)
     game->phase = PHASE_MENU;
 }
 
+// every missed note this frame jumps into the pile, from where it was drawn
+static void spawn_missed_notes(Game_State* game)
+{
+    for(int i = 0; i < game->events.count; ++i)
+    {
+        const JudgeEvent* e = &game->events.list[i];
+        if(e->judgement != JUDGE_MISS)
+            continue;
+
+        SDL_FRect rect = notes_rect(&game->lanes[e->lane], e->hit_time, game->song.time);
+        pile_add(&game->pile, rect.x + rect.w / 2, rect.y + rect.h / 2, e->lane);
+    }
+}
+
 void game_update(EngineContext* context, Game_State* game)
 {
+    // judge events only live for one frame
+    game->events.count = 0;
+
     // R: restart from anywhere except the menu
     if(game->phase != PHASE_MENU && context->btn_isjustpressed[BTN_RESTART])
         game_restart(game);
@@ -75,7 +95,7 @@ void game_update(EngineContext* context, Game_State* game)
             game->countdown_left -= context->delta;
             song_set_time(&game->song, -game->countdown_left);
 
-            judge_update(context, game->lanes, &game->song, &game->score);
+            judge_update(context, game->lanes, &game->song, &game->score, &game->events);
 
             if(game->countdown_left <= 0.0f)
             {
@@ -89,12 +109,12 @@ void game_update(EngineContext* context, Game_State* game)
         {
             // song time first: everything after uses it
             song_update(&game->song);
-            judge_update(context, game->lanes, &game->song, &game->score);
+            judge_update(context, game->lanes, &game->song, &game->score, &game->events);
 
             // song over: anything left is a miss
             if(!song_is_playing(&game->song))
             {
-                judge_finish(game->lanes, &game->score);
+                judge_finish(game->lanes, &game->score, &game->events);
                 game->phase = PHASE_FINISHED;
             }
             break;
@@ -103,6 +123,10 @@ void game_update(EngineContext* context, Game_State* game)
         case PHASE_FINISHED:
             break;
     }
+
+    // physics runs in every phase, so the pile keeps settling on the results screen
+    spawn_missed_notes(game);
+    pile_update(context, &game->pile);
 }
 
 void game_render(EngineContext* context, Game_State* game)
@@ -125,6 +149,7 @@ void game_render(EngineContext* context, Game_State* game)
         case PHASE_PLAYING:
         {
             beats_render(context, &game->beats, game->lanes, game->song.time);
+            pile_render(context, &game->pile);   // behind the buttons
             lanes_render(context, game->lanes);
             notes_render(context, game->lanes, game->song.time);
 
@@ -144,6 +169,9 @@ void game_render(EngineContext* context, Game_State* game)
 
         case PHASE_FINISHED:
         {
+            pile_render(context, &game->pile);
+            SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+
             char line[64];
             text_centered(context, cx, 150, 4, "FINISHED");
 
@@ -168,5 +196,7 @@ void game_shutdown(Game_State* game)
 {
     lanes_shutdown(game->lanes);
     beats_shutdown(&game->beats);
+    pile_shutdown(&game->pile);
+    notes_shutdown();
     song_shutdown(&game->song);
 }
