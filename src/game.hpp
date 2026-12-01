@@ -7,6 +7,9 @@
 #include "beats.hpp"
 #include "song.hpp"
 #include "judge.hpp"
+#include "particles.hpp"
+#include "hit_text.hpp"
+#include "combo_hud.hpp"
 
 enum GamePhase
 {
@@ -25,6 +28,9 @@ struct Game_State
     Beats beats;
     Song  song;
     Score score;
+    Particles particles;
+    Hit_Text  hit_text;
+    Combo_Hud combo_hud;
 };
 
 void game_init    (EngineContext* context, Game_State* game);

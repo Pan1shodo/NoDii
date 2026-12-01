@@ -6,6 +6,9 @@
 #include "notes.cpp"
 #include "beats.cpp"
 #include "song.cpp"
+#include "particles.cpp"
+#include "hit_text.cpp"
+#include "combo_hud.cpp"
 #include "judge.cpp"
 #include "game.cpp"
 
