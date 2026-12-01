@@ -3,7 +3,7 @@
 #include <box2d/box2d.h>
 #include "lanes.hpp"
 
-const int PILE_MAX = 32;   // when full, the oldest note is removed
+const int PILE_MAX = 2048;   // when full, the oldest note is removed
 
 // missed notes as Box2D bodies that fall and pile up at the bottom
 struct Pile
