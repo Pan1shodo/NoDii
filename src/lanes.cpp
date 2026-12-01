@@ -4,13 +4,20 @@
 const float LANE_WIDTH = 80.0f;
 const float LANE_GAP   = 10.0f;
 const float HIT_ROW_Y  = 500.0f;
-const float BOX_HEIGHT = 40.0f;
+const float BOX_HEIGHT = LANE_WIDTH;   // square, so the 64x64 button sprites aren't stretched
 
 // D F J K are mapped to these in game_init
 const BtnType LANE_BUTTONS[LANE_COUNT] = { BTN_TYPE_LEFT, BTN_TYPE_DOWN, BTN_TYPE_UP, BTN_TYPE_RIGHT };
 
+// button sprites, shared by all lanes
+static SDL_Texture* tex_button      = NULL;
+static SDL_Texture* tex_button_held = NULL;
+
 void lanes_init(EngineContext* context, Lane* lanes)
 {
+        tex_button      = itu_resources_texture_create(context, "data/button.png",      SDL_SCALEMODE_NEAREST);
+        tex_button_held = itu_resources_texture_create(context, "data/button-held.png", SDL_SCALEMODE_NEAREST);
+
     float total_w = LANE_COUNT * LANE_WIDTH + (LANE_COUNT - 1) * LANE_GAP;
     float x0      = (context->sdl_window_w - total_w) / 2.0f;   // centered
 
@@ -36,16 +43,8 @@ void lanes_render(EngineContext* context, const Lane* lanes)
 {
     for(int i = 0; i < LANE_COUNT; ++i)
     {
-        // fill: yellow while held
-        if(lanes[i].held)
-            SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xD0, 0x40, 0xFF);
-        else
-            SDL_SetRenderDrawColor(context->renderer, 0x30, 0x30, 0x50, 0xFF);
-        SDL_RenderFillRect(context->renderer, &lanes[i].rect);
-
-        // outline
-        SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
-        SDL_RenderRect(context->renderer, &lanes[i].rect);
+        SDL_Texture* tex = lanes[i].held ? tex_button_held : tex_button;
+        SDL_RenderTexture(context->renderer, tex, NULL, &lanes[i].rect);   // NULL = whole image
     }
 }
 
@@ -60,9 +59,14 @@ void lanes_shutdown(Lane* lanes)
 {
     for(int i = 0; i < LANE_COUNT; ++i)
     {
-        SDL_free(lanes[i].hit_times);   // NULL is fine, does nothing
+        SDL_free(lanes[i].hit_times);   
         lanes[i].hit_times = NULL;
         lanes[i].count     = 0;
         lanes[i].next      = 0;
     }
+
+    SDL_DestroyTexture(tex_button);        
+    SDL_DestroyTexture(tex_button_held);
+    tex_button      = NULL;
+    tex_button_held = NULL;
 }

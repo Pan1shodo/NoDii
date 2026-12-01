@@ -13,8 +13,8 @@ int main(void)
     // config
     EngineConfig config;
     config.application_name      = "NoDii";
-    config.window_w              = 800;
-    config.window_h              = 600;
+    config.window_w              = 1600;
+    config.window_h              = 1200;
     config.step_per_second_fluid = 60;
 
     // init

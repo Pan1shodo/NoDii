@@ -41,6 +41,7 @@ void game_init(EngineContext* context, Game_State* game)
     itu_lib_input_set_mapping_keyboard(context, SDLK_R,      BTN_RESTART);
 
     lanes_init(context, game->lanes);
+    notes_init(context);
 
     // chart (after lanes_init, which clears the lists)
     chart_load("data/NoDii test-midi.mid", game->lanes);
@@ -165,5 +166,6 @@ void game_render(EngineContext* context, Game_State* game)
 void game_shutdown(Game_State* game)
 {
     lanes_shutdown(game->lanes);
+    notes_shutdown();
     song_shutdown(&game->song);
 }
