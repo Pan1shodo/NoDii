@@ -65,7 +65,7 @@ static void spawn_missed_notes(Game_State* game)
             continue;
 
         SDL_FRect rect = notes_rect(&game->lanes[e->lane], e->hit_time, game->song.time);
-        pile_add(&game->pile, rect.x + rect.w / 2, rect.y + rect.h / 2, e->lane);
+        pile_add(&game->pile, rect.x + rect.w / 2, rect.y + rect.h / 2);
     }
 }
 

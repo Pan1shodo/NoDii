@@ -15,7 +15,7 @@ struct Pile
 };
 
 void pile_init    (EngineContext* context, Pile* pile);
-void pile_add     (Pile* pile, float x, float y, int lane);
+void pile_add     (Pile* pile, float x, float y);
 void pile_update  (EngineContext* context, Pile* pile);
 void pile_render  (EngineContext* context, const Pile* pile);
 void pile_reset   (Pile* pile);

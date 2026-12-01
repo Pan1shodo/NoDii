@@ -5,9 +5,14 @@
 // The world uses screen orientation (y down), so gravity is positive y.
 const float PIXELS_PER_METER = 32.0f;
 const float GRAVITY          = 20.0f;   // m/s^2, a bit more than real so it feels snappy
-const float PILE_NOTE_SIZE   = 48.0f;   // pixels, a bit smaller than a falling note
 
 static b2Vec2 to_meters(float x, float y) { return b2Vec2{ x / PIXELS_PER_METER, y / PIXELS_PER_METER }; }
+
+// the note sprite's own size in pixels
+static void note_size(float* w, float* h)
+{
+    SDL_GetTextureSize(notes_texture(), w, h);
+}
 
 // static box, given in pixels (center + half size)
 static void add_wall(b2WorldId world, float cx, float cy, float half_w, float half_h)
@@ -44,7 +49,7 @@ void pile_init(EngineContext* context, Pile* pile)
     pile->floor_y = h;
 }
 
-void pile_add(Pile* pile, float x, float y, int lane)
+void pile_add(Pile* pile, float x, float y)
 {
     // full: remove the oldest note to make room
     b2BodyId* slot = &pile->bodies[pile->oldest];
@@ -52,27 +57,27 @@ void pile_add(Pile* pile, float x, float y, int lane)
         b2DestroyBody(*slot);
     pile->oldest = (pile->oldest + 1) % PILE_MAX;
 
-    // never start inside or below the floor
-    float max_y = pile->floor_y - PILE_NOTE_SIZE;
+    float w, h;
+    note_size(&w, &h);
+
+    // never start inside or below the floor (x, y is the center)
+    float max_y = pile->floor_y - h / 2;
     if(y > max_y)
         y = max_y;
 
-    // knocked out sideways: left lanes fly left, right lanes fly right
-    float side = (lane < LANE_COUNT / 2) ? -1.0f : 1.0f;
-
-    b2BodyDef body_def       = b2DefaultBodyDef();
-    body_def.type            = b2_dynamicBody;
-    body_def.position        = to_meters(x, y);
-    body_def.linearVelocity  = b2Vec2{ side * (9.0f + SDL_randf() * 4.0f), -7.0f };   // m/s, out to the side with a hop
-    body_def.angularVelocity = side * (2.0f + SDL_randf() * 4.0f);                    // rad/s
+    // from here on only gravity moves it; it keeps the speed it was falling at
+    b2BodyDef body_def      = b2DefaultBodyDef();
+    body_def.type           = b2_dynamicBody;
+    body_def.position       = to_meters(x, y);
+    body_def.linearVelocity = b2Vec2{ 0.0f, SCROLL_SPEED / PIXELS_PER_METER };   // m/s, straight down
 
     b2ShapeDef shape_def           = b2DefaultShapeDef();
     shape_def.density              = 1.0f;   // 0 would give it no mass
     shape_def.material.friction    = 0.6f;
     shape_def.material.restitution = 0.2f;   // a little bounce
 
-    float     half = PILE_NOTE_SIZE / 2 / PIXELS_PER_METER;
-    b2Polygon box  = b2MakeBox(half, half);
+    // half sizes, in meters (the box is built out from the center)
+    b2Polygon box = b2MakeBox(w / 2 / PIXELS_PER_METER, h / 2 / PIXELS_PER_METER);
 
     *slot = b2CreateBody(pile->world, &body_def);
     b2CreatePolygonShape(*slot, &shape_def, &box);
@@ -110,9 +115,9 @@ void pile_render(EngineContext* context, const Pile* pile)
         b2Vec2 pos   = b2Body_GetPosition(body);
         float  angle = b2Rot_GetAngle(b2Body_GetRotation(body)) * RAD_2_DEG;
 
+        // same size as the sprite: no scaling
         SDL_FRect dst;
-        dst.w = PILE_NOTE_SIZE;
-        dst.h = PILE_NOTE_SIZE;
+        note_size(&dst.w, &dst.h);
         dst.x = pos.x * PIXELS_PER_METER - dst.w / 2;
         dst.y = pos.y * PIXELS_PER_METER - dst.h / 2;
 

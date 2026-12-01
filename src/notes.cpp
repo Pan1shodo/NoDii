@@ -1,6 +1,5 @@
 #include "notes.hpp"
 
-const float NOTE_INSET   = 8.0f;    // gap to each side of the lane box (80 - 2*8 = 64, the sprite's size)
 
 // note sprite, shared by all notes
 static SDL_Texture* tex_note = NULL;
@@ -40,9 +39,8 @@ SDL_FRect notes_rect(const Lane* lane, double hit_time, double song_time)
     double time_left = hit_time - song_time;
 
     SDL_FRect note;
-    note.w = lane->rect.w - 2 * NOTE_INSET;
-    note.h = note.w;
-    note.x = lane->rect.x + NOTE_INSET;
+    SDL_GetTextureSize(tex_note, &note.w, &note.h);   // the sprite's own size, no scaling
+    note.x = lane->rect.x + (lane->rect.w - note.w) / 2;
     note.y = lane->rect.y + (lane->rect.h - note.h) / 2 - (float)(time_left * SCROLL_SPEED);
     return note;
 }
