@@ -1,6 +1,5 @@
 #include "notes.hpp"
 
-const float SCROLL_SPEED = 400.0f;  // pixels per second
 const float NOTE_HEIGHT  = 20.0f;
 const float NOTE_INSET   = 8.0f;    // gap to each side of the lane box
 
