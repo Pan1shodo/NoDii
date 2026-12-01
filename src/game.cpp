@@ -25,7 +25,7 @@ static void game_restart(Game_State* game)
 static void judge_and_show(EngineContext* context, Game_State* game)
 {
     Score before = game->score;
-    judge_update(context, game->lanes, &game->song, &game->score, &game->particles);
+    judge_update(context, game->lanes, &game->song, &game->score, &game->particles, &game->events);
 
     if(game->score.perfect > before.perfect)
         hit_text_show(&game->hit_text, HIT_PERFECT);
