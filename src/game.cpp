@@ -64,11 +64,11 @@ void game_init(EngineContext* context, Game_State* game)
     pile_init(context, &game->pile);
 
     // chart (after lanes_init, which clears the lists)
-    chart_load("data/NoDii test-midi.mid", game->lanes);
-    beats_load("data/NoDii test-midi.mid", &game->beats);
+    chart_load("data/EYESDISTANCE.mid", game->lanes);
+    beats_load("data/EYESDISTANCE.mid", &game->beats);
 
     // song is loaded here, but only played when the countdown ends
-    song_init(&game->song, "data/NoDii test.wav");
+    song_init(&game->song, "data/EYES - DISTANCE.wav");
 
     game->phase = PHASE_MENU;
 }

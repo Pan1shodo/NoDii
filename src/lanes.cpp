@@ -3,7 +3,6 @@
 // layout (screen pixels)
 const float LANE_WIDTH = 80.0f;
 const float LANE_GAP   = 10.0f;
-const float HIT_ROW_Y  = 500.0f;
 const float BOX_HEIGHT = LANE_WIDTH;   // square, so the 64x64 button sprites aren't stretched
 
 // D F J K are mapped to these in game_init
@@ -20,11 +19,12 @@ void lanes_init(EngineContext* context, Lane* lanes)
 
     float total_w = LANE_COUNT * LANE_WIDTH + (LANE_COUNT - 1) * LANE_GAP;
     float x0      = (context->sdl_window_w - total_w) / 2.0f;   // centered
+    float hit_row_y = context->sdl_window_h * 2.0f / 3.0f;       // top of the buttons, 2/3 down the window
 
     for(int i = 0; i < LANE_COUNT; ++i)
     {
         lanes[i].button = LANE_BUTTONS[i];
-        lanes[i].rect   = { x0 + i * (LANE_WIDTH + LANE_GAP), HIT_ROW_Y, LANE_WIDTH, BOX_HEIGHT };
+        lanes[i].rect   = { x0 + i * (LANE_WIDTH + LANE_GAP), hit_row_y, LANE_WIDTH, BOX_HEIGHT };
         lanes[i].held   = false;
 
         lanes[i].hit_times = NULL;
