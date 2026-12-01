@@ -4,6 +4,10 @@
 const float HUD_RIGHT_MARGIN = 112.0f;   // center x, from the right edge
 const float HUD_Y            = 120.0f;
 
+// score: left side, under the hit text (which is centered at 112, 150 and punches up to ~40 px tall)
+const float SCORE_X = 112.0f;
+const float SCORE_Y = 220.0f;
+
 // level-up punch: starts (1 + LEVEL_PUNCH) times bigger and wobbles down
 const float LEVEL_PUNCH        = 1.0f;
 const float LEVEL_PUNCH_DECAY  = 8.0f;
@@ -68,4 +72,10 @@ void combo_hud_render(EngineContext* context, const Combo_Hud* hud, const Score*
     text_at(context, cx, cy + 40, 4, line);
     SDL_snprintf(line, sizeof(line), "x%d", level + 1);
     text_at(context, cx, cy + 90, 3 * punch, line);
+
+    // score on the left, under the hit text (TEXT_X, TEXT_Y in hit_text.cpp): white, no shake
+    SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+    text_at(context, SCORE_X, SCORE_Y, 2, "SCORE");
+    SDL_snprintf(line, sizeof(line), "%d", score->points);
+    text_at(context, SCORE_X, SCORE_Y + 30, 3, line);
 }
