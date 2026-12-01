@@ -13,9 +13,26 @@ static void game_restart(Game_State* game)
     lanes_reset(game->lanes);
     pile_reset(&game->pile);
     game->score = {};
+    game->hit_text = {};
+    game->combo_hud = {};
+    particles_reset(&game->particles);
 
     game->countdown_left = COUNTDOWN_LENGTH;
     game->phase          = PHASE_COUNTDOWN;
+}
+
+// judge this frame, and show text for the best result it had (perfect > good > miss)
+static void judge_and_show(EngineContext* context, Game_State* game)
+{
+    Score before = game->score;
+    judge_update(context, game->lanes, &game->song, &game->score, &game->particles);
+
+    if(game->score.perfect > before.perfect)
+        hit_text_show(&game->hit_text, HIT_PERFECT);
+    else if(game->score.good > before.good)
+        hit_text_show(&game->hit_text, HIT_GOOD);
+    else if(game->score.miss > before.miss)
+        hit_text_show(&game->hit_text, HIT_MISS);
 }
 
 // debug text, scaled up and centered around x
@@ -42,6 +59,7 @@ void game_init(EngineContext* context, Game_State* game)
     itu_lib_input_set_mapping_keyboard(context, SDLK_R,      BTN_RESTART);
 
     lanes_init(context, game->lanes);
+    particles_init(&game->particles);
     notes_init(context);
     pile_init(context, &game->pile);
 
@@ -79,6 +97,9 @@ void game_update(EngineContext* context, Game_State* game)
         game_restart(game);
 
     lanes_update(context, game->lanes);
+    particles_update(&game->particles, context->delta);
+    hit_text_update(&game->hit_text, context->delta);
+    combo_hud_update(&game->combo_hud, &game->score, context->delta);
 
     switch(game->phase)
     {
@@ -95,7 +116,7 @@ void game_update(EngineContext* context, Game_State* game)
             game->countdown_left -= context->delta;
             song_set_time(&game->song, -game->countdown_left);
 
-            judge_update(context, game->lanes, &game->song, &game->score, &game->events);
+            judge_and_show(context, game);
 
             if(game->countdown_left <= 0.0f)
             {
@@ -109,7 +130,7 @@ void game_update(EngineContext* context, Game_State* game)
         {
             // song time first: everything after uses it
             song_update(&game->song);
-            judge_update(context, game->lanes, &game->song, &game->score, &game->events);
+            judge_and_show(context, game);
 
             // song over: anything left is a miss
             if(!song_is_playing(&game->song))
@@ -152,6 +173,10 @@ void game_render(EngineContext* context, Game_State* game)
             pile_render(context, &game->pile);   // behind the buttons
             lanes_render(context, game->lanes);
             notes_render(context, game->lanes, game->song.time);
+            particles_render(context, &game->particles);
+            hit_text_render(context, &game->hit_text);
+
+            combo_hud_render(context, &game->combo_hud, &game->score);
 
             SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
             if(game->phase == PHASE_COUNTDOWN)
@@ -196,6 +221,7 @@ void game_shutdown(Game_State* game)
 {
     lanes_shutdown(game->lanes);
     beats_shutdown(&game->beats);
+    particles_shutdown(&game->particles);
     pile_shutdown(&game->pile);
     notes_shutdown();
     song_shutdown(&game->song);
