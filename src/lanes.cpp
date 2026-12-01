@@ -5,6 +5,8 @@ const float LANE_WIDTH = 80.0f;
 const float LANE_GAP   = 10.0f;
 const float HIT_ROW_Y  = 500.0f;
 const float BOX_HEIGHT = 40.0f;
+const float AREA_TOP   = 80.0f;   // below the debug text
+const float AREA_PAD   = 10.0f;   // space between lanes and the box
 
 // D F J K are mapped to these in game_init
 const BtnType LANE_BUTTONS[LANE_COUNT] = { BTN_TYPE_LEFT, BTN_TYPE_DOWN, BTN_TYPE_UP, BTN_TYPE_RIGHT };
@@ -47,6 +49,20 @@ void lanes_render(EngineContext* context, const Lane* lanes)
         SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
         SDL_RenderRect(context->renderer, &lanes[i].rect);
     }
+}
+
+// from AREA_TOP down to just below the hit row, around all lanes
+SDL_FRect lanes_area(const Lane* lanes)
+{
+    const Lane* first = &lanes[0];
+    const Lane* last  = &lanes[LANE_COUNT - 1];
+
+    SDL_FRect area;
+    area.x = first->rect.x - AREA_PAD;
+    area.y = AREA_TOP;
+    area.w = last->rect.x + last->rect.w + AREA_PAD - area.x;
+    area.h = first->rect.y + first->rect.h + AREA_PAD - area.y;
+    return area;
 }
 
 // back to the first note (the chart itself stays loaded)

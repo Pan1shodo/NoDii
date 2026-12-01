@@ -2,7 +2,6 @@
 #include "notes.hpp"
 #include <MidiFile.h>
 
-// ponytail: fixed 4/4, read the MIDI time signature if songs use other meters
 const int BEATS_PER_BAR = 4;
 
 bool beats_load(const char* path, Beats* beats)

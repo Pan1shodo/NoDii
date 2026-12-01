@@ -124,9 +124,18 @@ void game_render(EngineContext* context, Game_State* game)
         case PHASE_COUNTDOWN:
         case PHASE_PLAYING:
         {
+            // game area: notes and beat rows are cut off at its edges
+            SDL_FRect area = lanes_area(game->lanes);
+            SDL_Rect  clip = { (int)area.x, (int)area.y, (int)area.w, (int)area.h };
+            SDL_SetRenderClipRect(context->renderer, &clip);
+
             beats_render(context, &game->beats, game->lanes, game->song.time);
             lanes_render(context, game->lanes);
             notes_render(context, game->lanes, game->song.time);
+
+            SDL_SetRenderClipRect(context->renderer, NULL);
+            SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+            SDL_RenderRect(context->renderer, &area);
 
             SDL_SetRenderDrawColor(context->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
             if(game->phase == PHASE_COUNTDOWN)

@@ -19,5 +19,6 @@ struct Lane
 void lanes_init    (EngineContext* context, Lane* lanes);
 void lanes_update  (EngineContext* context, Lane* lanes);
 void lanes_render  (EngineContext* context, const Lane* lanes);
+SDL_FRect lanes_area(const Lane* lanes);   // game area box around all lanes
 void lanes_reset   (Lane* lanes);
 void lanes_shutdown(Lane* lanes);
